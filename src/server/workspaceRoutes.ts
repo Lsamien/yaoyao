@@ -25,6 +25,7 @@ import type { PushCoordinator } from './pushCoordinator.js'
 import type { LocalAuthStore } from './localAuth.js'
 import type { CsrfProtection } from './security.js'
 import { compareWorkspaceConversations } from '../shared/workspace.js'
+import { isVolcCatalogVoice } from '../shared/volcVoices.js'
 import type {
   WorkspaceMessage,
   WorkspaceAgent,
@@ -659,7 +660,9 @@ function registerVoice(
     )
     if (
       new Set(b.voices.map((v) => v.id)).size !== b.voices.length ||
-      (b.currentVoiceId && !b.voices.some((v) => v.id === b.currentVoiceId))
+      (b.currentVoiceId &&
+        !isVolcCatalogVoice(b.currentVoiceId) &&
+        !b.voices.some((v) => v.id === b.currentVoiceId))
     )
       throw new HttpError(400, '音色设置无效')
     save('duplex', { ...settings(), ...b, updatedAt: Date.now() })
@@ -677,7 +680,8 @@ function registerVoice(
     const user = owner(ctx),
       value = settings(),
       id = parse(z.object({ currentVoiceId: z.string() }).strict(), body(ctx)).currentVoiceId
-    if (!value.voices.some((v: any) => v.id === id)) throw new HttpError(400, '音色不存在')
+    if (!isVolcCatalogVoice(id) && !value.voices.some((v: any) => v.id === id))
+      throw new HttpError(400, '音色不存在')
     store.put(user, 'voice-selection', 'current', id)
     ctx.body = { voices: value.voices, currentVoiceId: id, updatedAt: Date.now() }
   })

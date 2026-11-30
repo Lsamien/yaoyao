@@ -775,6 +775,26 @@ describe('application workspace HTTP contract', () => {
       readFileSync(join(home, 'workspace.sqlite3')).includes(Buffer.from('private-test-key')),
     ).toBe(false)
   })
+  it('accepts official Volcengine voices without listing them as extra voices', async () => {
+    await adminReq('put', '/api/app/admin/duplex-voice')
+      .send({ voices: [], currentVoiceId: 'zh_female_xiaohe_uranus_bigtts' })
+      .expect(200)
+    expect((await req('get', '/api/app/voice/runtime')).body.currentVoiceId).toBe(
+      'zh_female_xiaohe_uranus_bigtts',
+    )
+    await req('put', '/api/app/voice/current-voice', 'second')
+      .send({ currentVoiceId: 'zh_male_liufei_uranus_bigtts' })
+      .expect(200)
+    expect((await req('get', '/api/app/voice/runtime', 'second')).body.currentVoiceId).toBe(
+      'zh_male_liufei_uranus_bigtts',
+    )
+    await req('put', '/api/app/voice/current-voice', 'second')
+      .send({ currentVoiceId: 'zh_male_rap_bigtts' })
+      .expect(400)
+    await adminReq('put', '/api/app/admin/duplex-voice')
+      .send({ voices: [], currentVoiceId: 'not-a-voice' })
+      .expect(400)
+  })
   it('stores monotonic profile-scoped context snapshots without a plugin', async () => {
     const path = '/api/app/session-context/session-one?profile=default'
     const b = { usedTokens: 200, limitTokens: 1000, percent: 20, observedAt: 20 }
