@@ -990,27 +990,27 @@ def _lap_canonical_rows(b: _PickerBuild) -> None:
 
 
 def _lap_user_provider_rows(b: _PickerBuild, user_providers: dict) -> None:
-    """Section 3: ``providers:`` dict entries, grouped by (api_url, credential, api_mode,
-    extra_headers) so keyed providers on one endpoint with the same wire protocol collapse into
-    one row (two Palantir Claude entries -> one "Palantir Claude" row); a different
-    key_env/api_mode/headers keeps distinct rows since the wire protocol or tenant differs."""
+    """Section 3: keyed providers retain their selectable identity, even on a shared endpoint."""
     from hermes_cli.model_switch import _extra_headers_from_config, _scoped_key_env
     from hermes_cli.config import coerce_provider_id, is_provider_enabled
     ep_groups: dict[tuple, dict] = {}
     for ep_name, ep_cfg in user_providers.items():
-        if not isinstance(ep_cfg, dict) or not is_provider_enabled(ep_cfg) or ep_name.lower() in b.seen_slugs:
+        if not isinstance(ep_cfg, dict) or not is_provider_enabled(ep_cfg):
             continue
         display_name = coerce_provider_id(ep_cfg.get("name")) or ep_name
         api_url = _entry_base_url(ep_cfg, ("base_url", "api", "url"))
         inline_api_key, key_env, cred_identity = _entry_credentials(ep_cfg, "key_env", "api_key_env")
         headers = _extra_headers_from_config(ep_cfg)
-        group_key = (_norm_url(api_url), cred_identity, _entry_api_mode(ep_cfg), tuple(sorted(headers.items())))
+        slug = custom_provider_slug(display_name, ep_name) if api_url else ep_name
+        if slug.lower() in b.seen_slugs:
+            continue
+        group_key = (slug, _norm_url(api_url), cred_identity, _entry_api_mode(ep_cfg), tuple(sorted(headers.items())))
 
         if group_key not in ep_groups:
             # slug = first ep_name encountered; probe key from the first member (inline api_key,
             # else key_env through the per-profile secret scope).
             ep_groups[group_key] = {
-                "slug": ep_name, "name": _group_display_name(display_name), "api_url": api_url, "models": [],
+                "slug": slug, "name": _group_display_name(display_name), "api_url": api_url, "models": [],
                 "has_explicit_models": False,
                 "api_key": inline_api_key or _scoped_key_env(key_env),
                 "headers": headers, "api_mode": ep_cfg.get("api_mode"),

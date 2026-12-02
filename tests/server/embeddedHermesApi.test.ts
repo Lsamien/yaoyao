@@ -41,8 +41,23 @@ describe.skipIf(!kernel)('embedded Hermes dashboard API', () => {
       name: 'local-test', base_url: 'http://127.0.0.1:9/v1', model: 'test-model', api_key: 'sk-local-test-key-0000',
     })
     expect(created.status, JSON.stringify(created.body)).toBeLessThan(300)
+    const createEndpoint = (name: string, model: string, id?: string) =>
+      call('POST', '/api/providers/custom-endpoints', {}, {
+        id, name, base_url: 'http://127.0.0.1:9/v1', model,
+      })
+    expect((await createEndpoint('火山', 'vision-a')).status).toBe(400)
+    const first = await createEndpoint('Volcengine Ark', 'vision-a')
+    const second = await createEndpoint('volcengine_ark', 'vision-b')
+    expect(first.body.id).toBe('volcengine-ark')
+    expect(second.body.id).toBe('volcengine-ark-2')
+    const edited = await createEndpoint('改名', 'vision-c', first.body.id)
+    expect(edited.body.id).toBe(first.body.id)
     const listed = await call('GET', '/api/providers/custom-endpoints')
-    expect(JSON.stringify(listed.body)).toContain('local-test')
+    expect(listed.body.endpoints).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: created.body.id, name: 'local-test' }),
+      expect.objectContaining({ id: first.body.id, provider: 'custom:volcengine-ark', name: '改名', model: 'vision-c' }),
+      expect.objectContaining({ id: second.body.id, name: 'volcengine_ark', model: 'vision-b' }),
+    ]))
     expect(existsSync(join(home, 'hermes', 'config.yaml'))).toBe(true)
   }, 120_000)
 })

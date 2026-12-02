@@ -24,6 +24,7 @@ const emit = defineEmits<{ 'dirty-change': [dirty: boolean] }>()
 interface Draft {
   source: 'managed' | 'legacy'
   id: string
+  provider?: string
   name: string
   baseUrl: string
   apiKey: string
@@ -98,6 +99,7 @@ function edit(service: CustomModelService | LegacyModelService) {
   const next: Draft = {
     source: service.source === 'legacy' ? 'legacy' : 'managed',
     id: service.id,
+    provider: service.provider || service.id,
     name: service.name,
     baseUrl: service.base_url,
     apiKey: '',
@@ -159,7 +161,7 @@ async function saveDefaultModel() {
 
 const providerGroups = computed(() => {
   const editable = new Map<string, CustomModelService | LegacyModelService>()
-  for (const service of [...services.value, ...legacyServices.value]) editable.set(service.id.toLocaleLowerCase(), service)
+  for (const service of [...services.value, ...legacyServices.value]) editable.set((service.provider || service.id).toLocaleLowerCase(), service)
   const groups = catalog.value.map(provider => {
     const service = editable.get(provider.slug.toLocaleLowerCase())
     if (service) editable.delete(provider.slug.toLocaleLowerCase())
@@ -167,7 +169,7 @@ const providerGroups = computed(() => {
   })
   for (const service of editable.values()) {
     groups.push({
-      provider: { slug: service.id, name: service.name, models: service.models, isCurrent: service.is_current },
+      provider: { slug: service.provider || service.id, name: service.name, models: service.models, isCurrent: service.is_current },
       service,
       models: service.models,
     })
@@ -207,6 +209,9 @@ function inputFor(current: Draft): CustomModelServiceInput {
 function validateDraft(): string {
   const value = draft.value
   if (!value?.name.trim()) return '请输入服务名称'
+  if (!value.id && (!/^[a-z0-9 _-]+$/i.test(value.name.trim()) || !/[a-z]/i.test(value.name))) {
+    return '新建服务请使用英文名称，例如 Volcengine。可包含数字、空格、连字符和下划线。'
+  }
   if (!/^https?:\/\//i.test(value.baseUrl.trim())) return 'Base URL 必须以 http:// 或 https:// 开头'
   if (!value.model.trim()) return '请输入默认模型'
   if (value.contextLength && (!Number.isInteger(Number(value.contextLength)) || Number(value.contextLength) <= 0)) return '上下文长度必须是正整数'
@@ -324,8 +329,8 @@ onMounted(() => { void load() })
     <p v-if="!loading" class="catalog-note">完整目录来自内置 Hermes；仅支持的自定义服务可编辑。</p>
 
     <form v-if="draft" class="service-editor" :aria-busy="busy" @submit.prevent="save">
-      <header><strong>{{ draft.id ? `编辑 ${draft.id}` : '新增模型服务' }}</strong><button type="button" aria-label="关闭编辑" :disabled="busy" @click="closeEditor"><AppIcon name="close" :size="15" /></button></header>
-      <div class="form-grid"><label>名称<input v-model="draft.name" :disabled="busy || draft.source === 'legacy'" maxlength="100" autocomplete="off" /></label><label>Base URL<input v-model="draft.baseUrl" :disabled="busy" placeholder="https://example.com/v1" autocomplete="url" /></label></div>
+      <header><strong>{{ draft.id ? `编辑 ${draft.provider}` : '新增模型服务' }}</strong><button type="button" aria-label="关闭编辑" :disabled="busy" @click="closeEditor"><AppIcon name="close" :size="15" /></button></header>
+      <div class="form-grid"><label>{{ draft.id ? '名称' : '英文名称' }}<input v-model="draft.name" :disabled="busy || draft.source === 'legacy'" maxlength="100" autocomplete="off" /></label><label>Base URL<input v-model="draft.baseUrl" :disabled="busy" placeholder="https://example.com/v1" autocomplete="url" /></label></div>
       <div class="form-grid"><label>默认模型<input v-model="draft.model" :disabled="busy" placeholder="model-id" autocomplete="off" /></label><label>上下文长度（可选）<input v-model="draft.contextLength" :disabled="busy" inputmode="numeric" placeholder="例如 131072" /></label></div>
       <label v-if="draft.canEditApiKey">API Key<input v-model="draft.apiKey" type="password" :disabled="busy" :placeholder="draft.hasApiKey && !draft.clearApiKey ? '已保存；留空保持不变' : '可选'" autocomplete="new-password" @input="draft.apiKeyTouched = Boolean(draft.apiKey.trim()); draft.clearApiKey = false" /></label>
       <p v-else class="editor-hint">该 Provider 的密钥不由 Hermes 环境变量管理，因此这里只编辑 URL 和模型。</p>

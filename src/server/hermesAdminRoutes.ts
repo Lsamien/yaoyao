@@ -99,7 +99,7 @@ export function registerHermesAdminRoutes(router: Router, dependencies: HermesAd
     const request = input(ctx)
     const task = typeof request.task === 'string' ? request.task.trim() : ''
     if (task && !TASK.test(task)) throw new HttpError(400, '辅助任务无效', 'invalid_hermes_setting')
-    const provider = task === '__reset__' ? 'auto' : text(request.provider, 'Provider', PROVIDER)
+    const provider = task === '__reset__' ? 'auto' : text(request.provider, 'Provider', /^(?:custom:[^\s/\\?#]+|[A-Za-z0-9][A-Za-z0-9._-]{0,63})$/)
     const model = task === '__reset__' || provider === 'auto' ? '' : text(request.model, '模型', undefined, 256)
     await call(ctx, request.profile, 'model.set', { scope: 'auxiliary', task, provider, model })
     ctx.body = await auxiliary(ctx, request.profile)

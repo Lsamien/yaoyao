@@ -5378,6 +5378,8 @@ def resolve_provider_client(
         provider, original_provider, model, async_mode, raw_codex,
         explicit_base_url, explicit_api_key, api_mode, main_runtime, is_vision, task,
     )
+    if original_provider.startswith("custom:") and original_provider != "custom:":
+        return _resolve_named_custom_branch(req) or (None, None)
     branch = _EXPLICIT_PROVIDER_BRANCHES.get(provider)
     alias_identity = original_provider.removeprefix("custom:")
     # A configured provider whose name collides with a local-server alias is still a named

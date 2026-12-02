@@ -22,7 +22,12 @@ def defaults(ctx, config):
 def route_url(ctx, provider):
     if provider == ctx.current_provider:
         return ctx.current_base_url
-    entry = (ctx.user_providers or {}).get(provider)
+    from hermes_cli.providers import custom_provider_slug
+    providers = ctx.user_providers or {}
+    entry = providers.get(provider)
+    if entry is None and provider.startswith("custom:"):
+        entry = next((value for key, value in providers.items()
+                      if custom_provider_slug("", key) == provider), None)
     if isinstance(entry, dict):
         return str(entry.get("base_url") or "")
     for entry in ctx.custom_providers or []:

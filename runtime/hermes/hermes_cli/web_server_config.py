@@ -795,7 +795,15 @@ def _stale_aux_pins(cfg: dict, new_provider: str) -> list:
 
 def _provider_entry(cfg: dict, provider: str) -> Any:
     providers_cfg = cfg.get("providers")
-    return providers_cfg.get(provider) if isinstance(providers_cfg, dict) else None
+    if not isinstance(providers_cfg, dict):
+        return None
+    if provider in providers_cfg:
+        return providers_cfg[provider]
+    if provider.startswith("custom:"):
+        from hermes_cli.providers import custom_provider_slug
+        return next((entry for key, entry in providers_cfg.items()
+                     if custom_provider_slug("", key) == provider), None)
+    return None
 
 
 def _prepare_main_assignment(cfg: dict, provider: str, model: str, base_url: str, api_key: str) -> "tuple[str, ModelSwitchResult]":

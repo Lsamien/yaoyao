@@ -2,6 +2,7 @@ import type { JsonValue } from '@shared/types'
 import { apiRequest } from './client'
 
 export interface CustomModelService {
+  provider?: string
   id: string
   name: string
   base_url: string

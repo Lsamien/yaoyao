@@ -303,7 +303,7 @@ onBeforeUnmount(stopPolling)
             <select v-model="auxDrafts[task.task].provider" :aria-label="`${auxLabel(task)[0]} Provider`" :disabled="busy">
               <option value="auto">自动</option>
               <option v-if="task.provider && task.provider !== 'auto' && !auxProviders.some(item => item.id === task.provider)" :value="task.provider">{{ task.provider }}</option>
-              <option v-for="item in auxProviders" :key="item.id" :value="item.id">{{ item.label }}</option>
+              <option v-for="item in auxProviders" :key="item.id" :value="item.id">{{ item.id.startsWith('custom:') ? item.label + ' · ' + item.id : item.label }}</option>
             </select>
             <input v-if="auxDrafts[task.task].provider !== 'auto'" v-model="auxDrafts[task.task].model" :list="`aux-models-${task.task}`" placeholder="模型名称" :aria-label="`${auxLabel(task)[0]} 模型`" :disabled="busy">
             <datalist :id="`aux-models-${task.task}`"><option v-for="model in modelsFor(auxDrafts[task.task].provider)" :key="model" :value="model" /></datalist>

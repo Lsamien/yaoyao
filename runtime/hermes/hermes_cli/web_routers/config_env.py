@@ -27,6 +27,7 @@ from hermes_cli.web_server_profiles import (
 from fastapi import HTTPException, Request
 from hermes_cli.config import DEFAULT_CONFIG, OPTIONAL_ENV_VARS, read_raw_config, require_readable_config_before_write, custom_endpoint_key_env, coerce_provider_id, find_provider_entry, get_compatible_custom_providers, _ENV_REF_RE, _deep_merge
 from hermes_cli.config_providers import _canonical_api_mode, _custom_provider_entry_to_provider_config
+from hermes_cli.providers import custom_provider_slug
 from hermes_cli.web_models import ConfigUpdate, EnvVarUpdate, EnvVarDelete, EnvVarReveal, CustomEndpointUpdate
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -458,6 +459,7 @@ def _endpoint_row(
 ) -> dict[str, Any]:
     has_api_key, api_key_preview = _api_key_display(key_entry)
     return {
+        "provider": endpoint_id if source == "direct-config" else custom_provider_slug(name, endpoint_id if source == "providers" else ""),
         "id": endpoint_id, "name": name, "base_url": base_url, "model": model, "models": models,
         "api_mode": _endpoint_api_mode(key_entry),
         "context_length": context_length, "discover_models": discover_models,
@@ -601,9 +603,25 @@ def _write_custom_endpoint(cfg: dict[str, Any], body: CustomEndpointUpdate) -> t
         providers = {}
     # An edit payload carries the stored key verbatim; slugging it first would
     # miss the entry and fork a slugged twin next to the original.
-    stored_key, existing = _resolve_custom_endpoint_entry(providers, body.id or body.name)
-    endpoint_id = coerce_provider_id(stored_key) if existing is not None else _custom_endpoint_id(body.id or body.name)
-    if existing is None:
+    if body.id:
+        stored_key, existing = _resolve_custom_endpoint_entry(providers, body.id)
+        endpoint_id = coerce_provider_id(stored_key) if existing is not None else _custom_endpoint_id(body.id)
+    else:
+        if not re.fullmatch(r"[A-Za-z0-9 _-]+", name) or not re.search("[A-Za-z]", name):
+            raise HTTPException(status_code=400, detail="Use an English provider name, e.g. Volcengine.")
+        stored_key, existing = None, None
+        base_id = re.sub(r"[ _-]+", "-", name.strip(" _-").lower())
+        # Provider aliases and credential slots also share a namespace with legacy entries.
+        occupied = {custom_endpoint_key_env(key) for key in providers}
+        for item in get_compatible_custom_providers(cfg):
+            occupied.add(custom_endpoint_key_env(item["name"]))
+            occupied.add(str(item.get("key_env") or item.get("api_key_env") or ""))
+        endpoint_id = base_id
+        suffix = 2
+        while custom_endpoint_key_env(endpoint_id) in occupied:
+            endpoint_id = f"{base_id}-{suffix}"
+            suffix += 1
+    if body.id and existing is None:
         # Settings saves the row the list rendered. A legacy custom_providers
         # entry is not in providers, so resolving only there forked a keyless
         # twin and left the list row (and its key_env) behind.
@@ -721,7 +739,7 @@ def _write_custom_endpoint(cfg: dict[str, Any], body: CustomEndpointUpdate) -> t
     cfg["providers"] = providers
 
     if body.make_default:
-        result = _validated_main_model_selection(cfg, endpoint_id, model, base_url)
+        result = _validated_main_model_selection(cfg, custom_provider_slug(name, endpoint_id), model, base_url)
         cfg["model"] = _apply_main_model_assignment(cfg.get("model", {}), result)
         if entry.get("key_env") and isinstance(cfg["model"], dict):
             cfg["model"]["key_env"] = entry["key_env"]
@@ -757,8 +775,7 @@ def upsert_custom_endpoint(body: CustomEndpointUpdate, profile: Optional[str] = 
         with _config_profile_scope(profile), _CONFIG_MUTATION_LOCK:
             cfg = load_config()
             providers = cfg.get("providers")
-            created = _resolve_custom_endpoint_entry(
-                providers if isinstance(providers, dict) else {}, body.id or body.name)[1] is None
+            created = not body.id or _resolve_custom_endpoint_entry(providers, body.id)[1] is None
             endpoint_id, _entry = _write_custom_endpoint(cfg, body)
             # make_default: the model route and the provider definition it names are one change,
             # so a lock on either refuses both (never a model.provider naming an omitted entry).
@@ -813,7 +830,7 @@ def activate_custom_endpoint(endpoint_id: str, profile: Optional[str] = None):
                 raise HTTPException(status_code=400, detail="custom endpoint is incomplete")
 
             model_cfg = _apply_main_model_assignment(
-                cfg.get("model", {}), _validated_main_model_selection(cfg, provider_key, model, base_url))
+                cfg.get("model", {}), _validated_main_model_selection(cfg, custom_provider_slug(entry.get("name", ""), provider_key), model, base_url))
             if entry.get("key_env"):
                 model_cfg["key_env"] = entry["key_env"]
                 drop_model_key(model_cfg, "api_key")

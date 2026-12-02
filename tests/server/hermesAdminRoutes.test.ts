@@ -50,8 +50,8 @@ describe('Hermes admin routes', () => {
 
   it('assigns auxiliary models and resets them to auto', async () => {
     const { server, call } = fixture()
-    const response = await request(server).put('/api/app/admin/hermes/auxiliary').send({ task: 'vision', provider: 'openrouter', model: 'gpt-x' }).expect(200)
-    expect(call).toHaveBeenCalledWith('system', 'model.set', { scope: 'auxiliary', task: 'vision', provider: 'openrouter', model: 'gpt-x' }, expect.anything())
+    const response = await request(server).put('/api/app/admin/hermes/auxiliary').send({ task: 'vision', provider: 'custom:vhx', model: 'gpt-x' }).expect(200)
+    expect(call).toHaveBeenCalledWith('system', 'model.set', { scope: 'auxiliary', task: 'vision', provider: 'custom:vhx', model: 'gpt-x' }, expect.anything())
     expect(response.body.tasks[0].task).toBe('vision')
     expect(response.body.providers).toEqual([{ id: 'openrouter', label: 'OpenRouter' }])
     await request(server).put('/api/app/admin/hermes/auxiliary').send({ task: '__reset__' }).expect(200)
