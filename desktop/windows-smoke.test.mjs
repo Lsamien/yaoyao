@@ -20,7 +20,15 @@ test('packaged Windows client logs in, encrypts pairing, restores its session an
       req.resume(); res.setHeader('set-cookie', 'hermes_yaoyao_session=fixture; Path=/; HttpOnly; Max-Age=3600')
       return json({ user: { id: 'fixture', username: 'admin', role: 'admin' }, csrfToken: 'fixture' })
     }
-    if (req.url === '/api/app/admin/desktop-hosts') { req.resume(); return json({ host: { id: hostId }, token }) }
+    if (req.url === '/api/desktop-host/v1/enroll' && req.method === 'POST') {
+      let raw = ''
+      req.on('data', chunk => { raw += chunk })
+      req.on('end', () => {
+        if (JSON.parse(raw).code !== 'ABCD-EFGH') return json({ error: 'Invalid pairing code' }, 403)
+        json({ host: { id: hostId }, token })
+      })
+      return
+    }
     if (req.url === `/api/desktop-host/v1/${hostId}/exchange`) {
       let raw = ''; req.on('data', bytes => { raw += bytes }); req.on('end', () => {
         const body = JSON.parse(raw)
@@ -49,6 +57,9 @@ test('packaged Windows client logs in, encrypts pairing, restores its session an
     const state = await page.evaluate(() => window.yaoyaoDesktop.modeState())
     assert.equal(state.mode, 'client'); assert.deepEqual(state.supportedModes, ['client'])
     assert.equal((await page.evaluate(() => window.yaoyaoDesktop.switchMode('server'))).ok, false)
+    assert.equal(exchanges, 0)
+    const registration = await page.evaluate(() => window.yaoyaoDesktop.registerComputerWithCode('ABCD-EFGH'))
+    assert.deepEqual(registration, { registered: true, hostId })
     await expect.poll(() => exchanges).toBeGreaterThan(0)
     const bytes = await readFile(join(home, 'desktop-host.enc'))
     assert.equal(bytes.includes(token), false); assert.equal(bytes.includes('fixture-password'), false)
