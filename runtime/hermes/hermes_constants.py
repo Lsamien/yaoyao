@@ -302,11 +302,11 @@ _default_hermes_root_memo: tuple[str, str, Path] | None = None
 def get_default_hermes_root(*, home: str | Path | None = None) -> Path:
     """Root of an explicit home, or the process home when none is supplied."""
     global _default_hermes_root_memo
-    # Yaovi: each Bot's runtime home reads the system-layer Hermes root as its profile parent
+    # Yaoyao: each Bot's runtime home reads the system-layer Hermes root as its profile parent
     # (auth.json read-through), mirroring Hermes profile mode without the profiles/ layout.
-    yaovi_root = os.environ.get("YAOVI_HERMES_ROOT", "").strip() if home is None else ""
-    if yaovi_root:
-        return Path(yaovi_root).expanduser()
+    yaoyao_root = os.environ.get("YAOYAO_HERMES_ROOT", "").strip() if home is None else ""
+    if yaoyao_root:
+        return Path(yaoyao_root).expanduser()
     native_home = _get_platform_default_hermes_home()
     env_home = str(home).strip() if home is not None else os.environ.get("HERMES_HOME", "").strip()
     env_path = _expand_hermes_home(env_home) if env_home else None

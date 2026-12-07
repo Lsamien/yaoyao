@@ -94,7 +94,7 @@ class KernelTest(unittest.TestCase):
                             child.stdin.write(json.dumps({'type':'interrupt'})+'\n');child.stdin.flush();continue
                         if interrupt_at_tool:
                             child.kill();break
-                        result={'allow':approve} if frame['name'] in ('yaovi_mcp_approve','yaovi_native_authorize') else {'text':'random-proof-762'}
+                        result={'allow':approve} if frame['name'] in ('yaoyao_mcp_approve','yaoyao_native_authorize') else {'text':'random-proof-762'}
                         child.stdin.write(json.dumps({'id':frame['id'],'result':result})+'\n');child.stdin.flush()
                 child.wait(timeout=5)
             finally:
@@ -114,10 +114,10 @@ class KernelTest(unittest.TestCase):
         server=ThreadingHTTPServer(('127.0.0.1',0),AuthModel)
         threading.Thread(target=server.serve_forever,daemon=True).start()
         self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
-        with tempfile.TemporaryDirectory(prefix='yaovi-hermes-root-') as root, tempfile.TemporaryDirectory(prefix='yaovi-bot-') as directory:
+        with tempfile.TemporaryDirectory(prefix='yaoyao-hermes-root-') as root, tempfile.TemporaryDirectory(prefix='yaoyao-bot-') as directory:
             Path(root, '.env').write_text('PROOF_API_KEY=secret-proof-key\n')
-            os.environ['YAOVI_HERMES_ROOT']=root
-            self.addCleanup(os.environ.pop,'YAOVI_HERMES_ROOT',None)
+            os.environ['YAOYAO_HERMES_ROOT']=root
+            self.addCleanup(os.environ.pop,'YAOYAO_HERMES_ROOT',None)
             endpoint=f'http://127.0.0.1:{server.server_port}/v1'
             request={'workspaceId':'local','botId':'bot-one','sessionId':'session-hermes','runId':'run-hermes','dataRoot':directory,
                      'route':{'provider':'proof','model':'test-model','reasoningEffort':'none'},
@@ -151,10 +151,10 @@ class KernelTest(unittest.TestCase):
         server=ThreadingHTTPServer(('127.0.0.1',0),McpModel)
         threading.Thread(target=server.serve_forever,daemon=True).start()
         self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
-        with tempfile.TemporaryDirectory(prefix='yaovi-hermes-root-') as root, tempfile.TemporaryDirectory(prefix='yaovi-bot-') as directory:
+        with tempfile.TemporaryDirectory(prefix='yaoyao-hermes-root-') as root, tempfile.TemporaryDirectory(prefix='yaoyao-bot-') as directory:
             Path(root, '.env').write_text('MCP_FAKE_SECRET=s3cret\n')
-            os.environ['YAOVI_HERMES_ROOT']=root
-            self.addCleanup(os.environ.pop,'YAOVI_HERMES_ROOT',None)
+            os.environ['YAOYAO_HERMES_ROOT']=root
+            self.addCleanup(os.environ.pop,'YAOYAO_HERMES_ROOT',None)
             request={'workspaceId':'local','botId':'bot-one','sessionId':'session-mcp','runId':'run-mcp','dataRoot':directory,
                      'route':{'provider':'openai','apiMode':'chat_completions','model':'test-model','baseURL':f'http://127.0.0.1:{server.server_port}/v1','apiKey':'test','reasoningEffort':'none'},
                      'config':{'agent':{'max_iterations':4},'memory':{'memory_enabled':False,'user_profile_enabled':False,'automatic':False},'delegation':{'enabled':False},'model':{'context_length':128000},'compression':{'enabled':False},
@@ -180,7 +180,7 @@ class KernelTest(unittest.TestCase):
             calls.clear()
             events=self.exchange({**request,'botPolicy':{'enabled':True,'foreground':False},'sessionId':'session-mcp-managed','runId':'run-mcp-managed'})
             admissions=[e for e in events if e['type']=='tool.request']
-            self.assertEqual([e['name'] for e in admissions],['yaovi_native_authorize','yaovi_mcp_approve'])
+            self.assertEqual([e['name'] for e in admissions],['yaoyao_native_authorize','yaoyao_mcp_approve'])
             self.assertEqual([e['modelCallId'] for e in admissions],['call-mcp','call-mcp'])
             self.assertIn('yes',json.dumps([m for m in calls[-1]['messages'] if m.get('role')=='tool']))
 
@@ -197,7 +197,7 @@ class KernelTest(unittest.TestCase):
         server=ThreadingHTTPServer(('127.0.0.1',0),Model)
         threading.Thread(target=server.serve_forever,daemon=True).start()
         self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
-        with tempfile.TemporaryDirectory(prefix='yaovi-steer-') as directory:
+        with tempfile.TemporaryDirectory(prefix='yaoyao-steer-') as directory:
             def steer_at_tool(frame, send):
                 if frame['type']=='tool.request' and frame['name']=='proof_read':
                     send({'type':'steer','id':'steer-1','text':'顺便：回复用英文'})
@@ -261,7 +261,7 @@ class KernelTest(unittest.TestCase):
                 server = ThreadingHTTPServer(('127.0.0.1', 0), RedirectModel)
                 threading.Thread(target=server.serve_forever, daemon=True).start()
                 try:
-                    with tempfile.TemporaryDirectory(prefix='yaovi-redirect-') as directory:
+                    with tempfile.TemporaryDirectory(prefix='yaoyao-redirect-') as directory:
                         sent = set()
                         sender = None
                         def on_frame(frame, send):
@@ -326,7 +326,7 @@ class KernelTest(unittest.TestCase):
                 server = ThreadingHTTPServer(('127.0.0.1',0),PreparationModel)
                 threading.Thread(target=server.serve_forever,daemon=True).start()
                 try:
-                    with tempfile.TemporaryDirectory(prefix='yaovi-preparing-') as directory:
+                    with tempfile.TemporaryDirectory(prefix='yaoyao-preparing-') as directory:
                         def on_frame(frame, send):
                             if frame['type']=='test.steer_phase':
                                 send({'type':'steer','id':'phase-insert','text':correction})
@@ -354,7 +354,7 @@ class KernelTest(unittest.TestCase):
         server=ThreadingHTTPServer(('127.0.0.1',0),Model)
         threading.Thread(target=server.serve_forever,daemon=True).start()
         self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
-        with tempfile.TemporaryDirectory(prefix='yaovi-resume-') as directory:
+        with tempfile.TemporaryDirectory(prefix='yaoyao-resume-') as directory:
             request={'workspaceId':'local','botId':'bot-one','sessionId':'session-resume','runId':'run-one','dataRoot':directory,
                      'route':{'model':'test-model','baseURL':f'http://127.0.0.1:{server.server_port}/v1','apiKey':'test','reasoningEffort':'none'},
                      'config':{'agent':{'max_iterations':4},'memory':{'enabled':False,'automatic':False},'delegation':{'enabled':False},'model':{'context_length':128000},'compression':{'enabled':False}},
@@ -393,7 +393,7 @@ class KernelTest(unittest.TestCase):
         server=ThreadingHTTPServer(('127.0.0.1',0),Model)
         threading.Thread(target=server.serve_forever,daemon=True).start()
         self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
-        with tempfile.TemporaryDirectory(prefix='yaovi-unknown-') as directory:
+        with tempfile.TemporaryDirectory(prefix='yaoyao-unknown-') as directory:
             request={'workspaceId':'local','botId':'bot-one','sessionId':'session-unknown','runId':'run-one','dataRoot':directory,
                      'route':{'model':'test-model','baseURL':f'http://127.0.0.1:{server.server_port}/v1','apiKey':'test','reasoningEffort':'none'},
                      'config':{'agent':{'max_iterations':4},'memory':{'enabled':False,'automatic':False},'delegation':{'enabled':False},'model':{'context_length':128000},'compression':{'enabled':False}},
@@ -411,7 +411,7 @@ class KernelTest(unittest.TestCase):
         server=ThreadingHTTPServer(('127.0.0.1',0),Model)
         threading.Thread(target=server.serve_forever,daemon=True).start()
         self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
-        with tempfile.TemporaryDirectory(prefix='yaovi-cancel-') as directory:
+        with tempfile.TemporaryDirectory(prefix='yaoyao-cancel-') as directory:
             request={'workspaceId':'local','botId':'bot-one','sessionId':'session-cancel','runId':'run-one','dataRoot':directory,
                      'route':{'model':'test-model','baseURL':f'http://127.0.0.1:{server.server_port}/v1','apiKey':'test','reasoningEffort':'none'},
                      'config':{'agent':{'max_iterations':4},'memory':{'enabled':False,'automatic':False},'delegation':{'enabled':False},'model':{'context_length':128000},'compression':{'enabled':False}},
@@ -429,7 +429,7 @@ class KernelTest(unittest.TestCase):
         threading.Thread(target=server.serve_forever,daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        with tempfile.TemporaryDirectory(prefix='yaovi-kernel-') as directory:
+        with tempfile.TemporaryDirectory(prefix='yaoyao-kernel-') as directory:
             request={'workspaceId':'local','botId':'bot-one','sessionId':'session-one','runId':'run-one','dataRoot':directory,
                      'route':{'provider':'openai','apiMode':'chat_completions','model':'test-model','baseURL':f'http://127.0.0.1:{server.server_port}/v1','apiKey':'test','reasoningEffort':'none'},
                      'config':{'agent':{'max_iterations':4},'memory':{'memory_enabled':False,'user_profile_enabled':False,'automatic':False},'delegation':{'enabled':False},'model':{'context_length':128000},'compression':{'enabled':False}},
@@ -465,7 +465,7 @@ class KernelTest(unittest.TestCase):
               "r=json.loads(e._memory(A(),{'action':'add','content':'x'},e.InlineToolContext(effective_task_id='t',tool_call_id='c')))\n"
               "print(json.dumps({'r':r,'calls':len(calls)}))")
         with tempfile.TemporaryDirectory() as home:
-            out=subprocess.run([sys.executable,'-c',code],cwd=ROOT,capture_output=True,text=True,env={**os.environ,'HERMES_HOME':home,'YAOVI_KERNEL':'1'},check=True)
+            out=subprocess.run([sys.executable,'-c',code],cwd=ROOT,capture_output=True,text=True,env={**os.environ,'HERMES_HOME':home,'YAOYAO_KERNEL':'1'},check=True)
         result=json.loads(out.stdout.strip().splitlines()[-1])
         self.assertEqual(result['calls'],0)
         self.assertFalse(result['r']['success'])
@@ -478,7 +478,7 @@ class KernelTest(unittest.TestCase):
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         workspace_tools=[{'name':n,'description':n,'parameters':{'type':'object','properties':{'scope':{'type':'string'}}}} for n in ('workspace_memory_search','workspace_memory_write','workspace_memory_forget')]
-        with tempfile.TemporaryDirectory(prefix='yaovi-kernel-') as directory:
+        with tempfile.TemporaryDirectory(prefix='yaoyao-kernel-') as directory:
             request={'workspaceId':'local','botId':'bot-one','sessionId':'session-memory','runId':'run-memory','dataRoot':directory,
                      'route':{'provider':'openai','apiMode':'chat_completions','model':'test-model','baseURL':f'http://127.0.0.1:{server.server_port}/v1','apiKey':'test','reasoningEffort':'none'},
                      'config':{'agent':{'max_iterations':6},'memory':{'enabled':True,'automatic':True},'delegation':{'enabled':False},'model':{'context_length':128000},'compression':{'enabled':False}},

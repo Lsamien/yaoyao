@@ -274,7 +274,7 @@ def _build_child_agent(
     embedded_session = None
     if embedded_context() is not None:
         import json
-        admission = json.loads(embedded_dispatch("yaovi_child_admit", {"nativeId":subagent_id,"parentNativeId":parent_subagent_id,"goal":goal,"depth":child_depth}))
+        admission = json.loads(embedded_dispatch("yaoyao_child_admit", {"nativeId":subagent_id,"parentNativeId":parent_subagent_id,"goal":goal,"depth":child_depth}))
         if "error" in admission:
             raise ValueError(admission["error"])
         embedded_session = admission["sessionId"]
@@ -329,7 +329,7 @@ def _build_child_agent(
             effective_requested_provider=rt.get("requested_provider"),
         )
     child._print_fn = getattr(parent_agent, "_print_fn", None)
-    child._yaovi_embedded = embedded_session is not None
+    child._yaoyao_embedded = embedded_session is not None
     _apply_child_cache_ttl(child)
     if child_session_db is not None:
         child._owns_session_db = True  # released by the child's close(), never by the parent

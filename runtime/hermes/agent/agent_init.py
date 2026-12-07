@@ -1218,7 +1218,7 @@ def _memory_provider_init_kwargs(agent, platform) -> dict[str, Any]:
 
 
 def _init_memory(agent, _agent_cfg, skip_memory, platform, memory_manager=None):
-    from agent.yaovi_memory import initialize
+    from agent.yaoyao_memory import initialize
     if initialize(agent, _agent_cfg, skip_memory, platform):
         return
     # Persistent memory (MEMORY.md + USER.md) — loaded from disk

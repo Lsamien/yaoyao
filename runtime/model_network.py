@@ -1,4 +1,4 @@
-"""Request-local model networking for Yaovi's embedded Hermes bridge.
+"""Request-local model networking for Yaoyao's embedded Hermes bridge.
 
 Policies travel on the private stdin RPC, never in config.yaml, logs or tool context.
 No os.environ mutation: OAuth threads retain a snapshot; other calls can change routes.
@@ -16,7 +16,7 @@ import socket
 import threading
 from urllib.parse import urlsplit
 
-_context = contextvars.ContextVar("yaovi_model_network", default=None)
+_context = contextvars.ContextVar("yaoyao_model_network", default=None)
 _installed = False
 _auth_urls = {
     "openai-codex": "https://auth.openai.com/",
@@ -30,7 +30,7 @@ _auth_urls = {
 
 def _owns(provider):
     """Bot overrides apply only to Bot-owned credentials/endpoints, not parent auth."""
-    if not os.environ.get("YAOVI_HERMES_ROOT"):
+    if not os.environ.get("YAOYAO_HERMES_ROOT"):
         return True
     home = Path(os.environ["HERMES_HOME"])
     try:
@@ -87,7 +87,7 @@ def _credential_routes():
     from hermes_cli.providers import HERMES_OVERLAYS, get_provider
     from agent.secret_scope import load_env_file
     env = {}
-    homes = [os.environ.get("YAOVI_HERMES_ROOT"), os.environ.get("HERMES_HOME")]
+    homes = [os.environ.get("YAOYAO_HERMES_ROOT"), os.environ.get("HERMES_HOME")]
     for home in homes:
         if home and (Path(home) / ".env").exists():
             env.update(load_env_file(Path(home) / ".env"))
@@ -205,53 +205,53 @@ def install():
         def make_init(original):
             @functools.wraps(original)
             def init(self, *args, **kwargs):
-                self._yaovi_context = _context.get()
-                self._yaovi_transports = {}
-                self._yaovi_transport_lock = threading.Lock()
-                self._yaovi_tls = {key: kwargs[key] for key in ("verify", "cert") if key in kwargs}
+                self._yaoyao_context = _context.get()
+                self._yaoyao_transports = {}
+                self._yaoyao_transport_lock = threading.Lock()
+                self._yaoyao_tls = {key: kwargs[key] for key in ("verify", "cert") if key in kwargs}
                 original(self, *args, **kwargs)
                 tls = getattr(getattr(self._transport, "_pool", None), "_ssl_context", None)
                 if tls is not None:
-                    self._yaovi_tls = {"verify": tls}
+                    self._yaoyao_tls = {"verify": tls}
             return init
 
         def make_select(original, transport_type):
             def select(self, url):
-                ctx = _context.get() or getattr(self, "_yaovi_context", None)
-                if ctx and getattr(self, "_yaovi_provider", None):
-                    ctx = {**ctx, "provider": self._yaovi_provider}
+                ctx = _context.get() or getattr(self, "_yaoyao_context", None)
+                if ctx and getattr(self, "_yaoyao_provider", None):
+                    ctx = {**ctx, "provider": self._yaoyao_provider}
                 proxy = route(url, ctx)
                 if proxy == "environment":
                     return original(self, url)
-                with self._yaovi_transport_lock:
-                    if proxy not in self._yaovi_transports:
-                        self._yaovi_transports[proxy] = transport_type(proxy=proxy, trust_env=False, **self._yaovi_tls)
-                    return self._yaovi_transports[proxy]
+                with self._yaoyao_transport_lock:
+                    if proxy not in self._yaoyao_transports:
+                        self._yaoyao_transports[proxy] = transport_type(proxy=proxy, trust_env=False, **self._yaoyao_tls)
+                    return self._yaoyao_transports[proxy]
             return select
         cls.__init__ = make_init(original_init)
         cls._transport_for_url = make_select(original_select, transport)
     original_close = httpx.Client.close
     def close(self):
-        for transport in self._yaovi_transports.values():
+        for transport in self._yaoyao_transports.values():
             transport.close()
         original_close(self)
     httpx.Client.close = close
     original_aclose = httpx.AsyncClient.aclose
     async def aclose(self):
-        for transport in self._yaovi_transports.values():
+        for transport in self._yaoyao_transports.values():
             await transport.aclose()
         await original_aclose(self)
     httpx.AsyncClient.aclose = aclose
     # __exit__ calls transport.__exit__ directly rather than Client.close().
     old_exit = httpx.Client.__exit__
     def exit_client(self, *args):
-        for transport in self._yaovi_transports.values():
+        for transport in self._yaoyao_transports.values():
             transport.close()
         return old_exit(self, *args)
     httpx.Client.__exit__ = exit_client
     old_aexit = httpx.AsyncClient.__aexit__
     async def exit_async(self, *args):
-        for transport in self._yaovi_transports.values():
+        for transport in self._yaoyao_transports.values():
             await transport.aclose()
         return await old_aexit(self, *args)
     httpx.AsyncClient.__aexit__ = exit_async
@@ -270,7 +270,7 @@ def install():
         seconds = timeout if isinstance(timeout, (int, float)) else max(timeout or (30, 30))
         with httpx.Client(verify=verify, cert=cert, trust_env=False, timeout=seconds) as client:
             if ctx and ctx.get("provider"):
-                client._yaovi_provider = ctx["provider"]
+                client._yaoyao_provider = ctx["provider"]
             response = client.request(request.method, request.url, headers=dict(request.headers), content=request.body, follow_redirects=False)
             raw = HTTPResponse(body=BytesIO(response.content), headers={k: v for k, v in response.headers.items() if k.lower() not in ("content-encoding", "content-length")}, status=response.status_code, preload_content=False)
             return self.build_response(request, raw)
@@ -339,7 +339,7 @@ def install():
                     if ctx and key:
                         provider = ctx["credentials"].get((str(self.base_url).rstrip("/"), hashlib.sha256(str(key).encode()).hexdigest()))
                         if provider:
-                            self._client._yaovi_provider = provider
+                            self._client._yaoyao_provider = provider
                 return init
             cls.__init__ = bind(original)
 

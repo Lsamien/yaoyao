@@ -10,7 +10,7 @@ import json
 import time
 import uuid
 
-_scope = ContextVar('yaovi_dialogue_usage_scope', default=None)
+_scope = ContextVar('yaoyao_dialogue_usage_scope', default=None)
 _installed = False
 _default = None
 _emit = None

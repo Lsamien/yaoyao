@@ -14,7 +14,7 @@ class WorkspaceMemoryStore:
         pass
 
 
-def initialize(agent, config, skip_memory, platform='yaovi'):
+def initialize(agent, config, skip_memory, platform='yaoyao'):
     from agent.runtime_context import current
     if current() is None:
         return False

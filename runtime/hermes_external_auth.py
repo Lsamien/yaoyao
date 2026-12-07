@@ -10,9 +10,9 @@ Each flow drives Hermes's own credential code and storage:
                  paste a token: an API key or a ``claude setup-token`` token minted by Anthropic's own
                  client. No in-app PKCE: Hermes keeps that flow terminal-only on purpose (minting
                  Claude subscription tokens from a scriptable HTTP endpoint is against Anthropic's
-                 OAuth usage policies), and Yaovi respects that boundary.
+                 OAuth usage policies), and Yaoyao respects that boundary.
 
-Endpoints can be redirected with YAOVI_HERMES_TEST_* variables, which only tests set.
+Endpoints can be redirected with YAOYAO_HERMES_TEST_* variables, which only tests set.
 """
 from __future__ import annotations
 
@@ -55,11 +55,11 @@ class AuthFlowError(Exception):
 
 
 def _qwen_base() -> str:
-    return os.environ.get("YAOVI_HERMES_TEST_QWEN_OAUTH_BASE", "https://chat.qwen.ai").rstrip("/")
+    return os.environ.get("YAOYAO_HERMES_TEST_QWEN_OAUTH_BASE", "https://chat.qwen.ai").rstrip("/")
 
 
 def _github_base() -> str:
-    return os.environ.get("YAOVI_HERMES_TEST_GITHUB_BASE", "https://github.com").rstrip("/")
+    return os.environ.get("YAOYAO_HERMES_TEST_GITHUB_BASE", "https://github.com").rstrip("/")
 
 
 def _post_form(url: str, fields: dict[str, str], timeout: float = 15) -> dict[str, Any]:
@@ -97,7 +97,7 @@ def owns(session_id: str) -> bool:
 
 
 def decorate(listing: dict[str, Any]) -> dict[str, Any]:
-    """Tag each external provider with the web flow Yaovi can run for it."""
+    """Tag each external provider with the web flow Yaoyao can run for it."""
     providers = listing.get("providers", [])
     known = {p["id"] for p in providers}
     for extra in EXTRA_PROVIDERS:
@@ -199,7 +199,7 @@ _CODE_RE = re.compile(r"\b([A-Z0-9]{4}-[A-Z0-9]{4})\b")
 
 
 def _start_copilot_acp() -> dict[str, Any]:
-    command = os.environ.get("YAOVI_HERMES_TEST_COPILOT_CMD")
+    command = os.environ.get("YAOYAO_HERMES_TEST_COPILOT_CMD")
     if not command:
         from hermes_cli.auth_external_process import resolve_external_process_command
         command = resolve_external_process_command("copilot")

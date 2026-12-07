@@ -1114,7 +1114,7 @@ class _ChildRun:
         }
         from agent.runtime_context import current as embedded_context
         if embedded_context() is not None:
-            # Yaovi archives this separately; only a bounded preview enters its snapshot.
+            # Yaoyao archives this separately; only a bounded preview enters its snapshot.
             complete_kwargs["summary_full"] = summary or entry.get("error", "")
         if entry.get("failure_reason"):
             # Classified verdict rides the event so every surface glosses the failure the same way.

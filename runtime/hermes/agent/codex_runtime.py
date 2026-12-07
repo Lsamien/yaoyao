@@ -393,7 +393,7 @@ def make_codex_app_server_event_bridge(agent) -> Callable[[dict], None]:
             started[item_id] = (name, args, time.monotonic())
         agent_cb("tool_progress_callback", "tool_progress_callback raised on tool.started for %s", name,
                  args=("tool.started", name, _codex_item_to_preview(item), args),
-                 kwargs={"tool_call_id": _stable_call_id(item, name)} if getattr(agent, "_yaovi_embedded", False) else None)
+                 kwargs={"tool_call_id": _stable_call_id(item, name)} if getattr(agent, "_yaoyao_embedded", False) else None)
         # Stable-ID tool card (TUI/desktop) fires alongside the progress bubble.
         agent_cb("tool_start_callback", "tool_start_callback raised for %s", name,
                  args=(_stable_call_id(item, name), name, args))
@@ -410,7 +410,7 @@ def make_codex_app_server_event_bridge(agent) -> Callable[[dict], None]:
         agent_cb("tool_progress_callback", "tool_progress_callback raised on tool.completed for %s", name,
                  args=("tool.completed", name, None, None),
                  kwargs={"duration": duration, "is_error": is_error, "result": result,
-                         **({"tool_call_id": _stable_call_id(item, name)} if getattr(agent, "_yaovi_embedded", False) else {})})
+                         **({"tool_call_id": _stable_call_id(item, name)} if getattr(agent, "_yaoyao_embedded", False) else {})})
         args = prior[1] if prior is not None else _codex_item_to_args(item)
         agent_cb("tool_complete_callback", "tool_complete_callback raised for %s", name,
                  args=(_stable_call_id(item, name), name, args, result))

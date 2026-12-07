@@ -580,8 +580,8 @@ def ensure_hermes_home():
     if key in _HERMES_HOME_ENSURED and home.is_dir():
         return
     from hermes_cli.config_home import initialize_home
-    # The Yaovi kernel keeps long-term memory in the workspace; no MEMORY.md/USER.md directory.
-    subdirs = tuple(d for d in _HERMES_HOME_SUBDIRS if d != "memories") if os.environ.get("YAOVI_KERNEL") == "1" else _HERMES_HOME_SUBDIRS
+    # The Yaoyao kernel keeps long-term memory in the workspace; no MEMORY.md/USER.md directory.
+    subdirs = tuple(d for d in _HERMES_HOME_SUBDIRS if d != "memories") if os.environ.get("YAOYAO_KERNEL") == "1" else _HERMES_HOME_SUBDIRS
     initialize_home(home, subdirs, _HERMES_HOME_ENSURED)
 
 

@@ -1,4 +1,4 @@
-"""Private newline-delimited RPC worker for the embedded Yaovi kernel."""
+"""Private newline-delimited RPC worker for the embedded Yaoyao kernel."""
 import json
 import os
 from pathlib import Path
@@ -22,11 +22,11 @@ steer_lock = threading.Lock()
 turn_closed = False
 steer_ready = False
 startup_steers = []
-# Prefix of the per-turn application state Yaovi renders (src/server/workspacePrompt.ts).
-TURN_CONTEXT_SENTINEL = "[[YAOVI_TURN_CONTEXT_V1]]"
+# Prefix of the per-turn application state Yaoyao renders (src/server/workspacePrompt.ts).
+TURN_CONTEXT_SENTINEL = "[[YAOYAO_TURN_CONTEXT_V1]]"
 # Control-plane RPCs whose replies are JSON values, never model-facing tool output.
-CONTROL_TOOLS = ("yaovi_clarify", "yaovi_native_authorize", "yaovi_native_check",
-                 "yaovi_skills_authorize", "yaovi_skills_load", "yaovi_skills_commit")
+CONTROL_TOOLS = ("yaoyao_clarify", "yaoyao_native_authorize", "yaoyao_native_check",
+                 "yaoyao_skills_authorize", "yaoyao_skills_load", "yaoyao_skills_commit")
 
 
 def emit(kind, **payload):
@@ -142,7 +142,7 @@ def compose_turn(text, turn_context):
 def clarify(questions):
     answers = {}
     for question in questions:
-        answer = json.loads(dispatch("yaovi_clarify", {"question": question["question"], "choices": question.get("choices")}))
+        answer = json.loads(dispatch("yaoyao_clarify", {"question": question["question"], "choices": question.get("choices")}))
         if not isinstance(answer, str):
             return {"answers": answers, "outcome": "cancelled"}
         answers[question["qid"]] = answer
@@ -152,7 +152,7 @@ def clarify(questions):
 def load_hermes_env(home):
     """System-layer Hermes .env first, then the Bot's own .env (Bot keys win); process env stays authoritative."""
     from agent.secret_scope import load_env_file
-    root = os.environ.get("YAOVI_HERMES_ROOT", "").strip()
+    root = os.environ.get("YAOYAO_HERMES_ROOT", "").strip()
     merged = {}
     for path in ([Path(root) / ".env"] if root else []) + [home / ".env"]:
         if path.exists():
@@ -195,7 +195,7 @@ def register_vault_env():
     """Owner-authorized vault env credentials arrive in the process env only.
     Register each value for model-facing redaction before any tool runs, and allow
     the names through Hermes sandbox env scrubbing (owner decision: all subprocesses)."""
-    names = [n for n in os.environ.pop("YAOVI_VAULT_ENV_NAMES", "").split(",") if re.fullmatch(r"[A-Z][A-Z0-9_]*", n or "")]
+    names = [n for n in os.environ.pop("YAOYAO_VAULT_ENV_NAMES", "").split(",") if re.fullmatch(r"[A-Z][A-Z0-9_]*", n or "")]
     if not names:
         return
     from agent.redact import register_vault_redaction_value
@@ -252,9 +252,9 @@ def main():
     os.environ["HERMES_HOME"] = str(home)
     os.environ["HERMES_PYTHON_SRC_ROOT"] = str(ROOT / "hermes")
     os.environ["HERMES_SKIP_UPDATE_CHECK"] = "1"
-    os.environ["YAOVI_KERNEL"] = "1"
+    os.environ["YAOYAO_KERNEL"] = "1"
     from agent.runtime_context import install, migrate_product_prompt
-    # Session titles belong to the Yaovi workspace (server-side, via Hermes auxiliary.title_generation).
+    # Session titles belong to the Yaoyao workspace (server-side, via Hermes auxiliary.title_generation).
     aux = request.setdefault("config", {}).setdefault("auxiliary", {})
     aux.setdefault("title_generation", {})["enabled"] = False
     network_snapshot = request.pop("network", None)
@@ -313,7 +313,7 @@ def main():
         base_url=runtime.get("base_url"), api_key=runtime.get("api_key"),
         api_mode=runtime.get("api_mode"), credential_pool=runtime.get("credential_pool"),
         fallback_model=config.get("fallback_model") or None,
-        session_id=session, session_db=db, platform=str(request.get("platform") or "yaovi"),
+        session_id=session, session_db=db, platform=str(request.get("platform") or "yaoyao"),
         **({'cwd': host_cwd} if host_cwd else {}),
         max_iterations=config["agent"]["max_iterations"],
         reasoning_config=(None if route.get("reasoningEffort") in (None, "default")
@@ -329,7 +329,7 @@ def main():
         clarify_callback=clarify,
     )
     # Tag tool progress with the model's call id so the host can pair started/completed events.
-    agent._yaovi_embedded = True
+    agent._yaoyao_embedded = True
     if request.get('reportOnlyReview') is True:
         # The Host admitted only the structured decision and session attachment
         # reader. Native skill,
@@ -341,7 +341,7 @@ def main():
             raise RuntimeError('Report-only review contains an unsupported tool')
         agent.tools = [tool for tool in agent.tools if tool.get('function', {}).get('name') in allowed]
         agent.valid_tool_names = {tool['function']['name'] for tool in agent.tools}
-        agent.enabled_toolsets = ['yaovi']
+        agent.enabled_toolsets = ['yaoyao']
         agent.disabled_toolsets = []
     agent._iters_since_skill = checkpoint.get("skillIterations", 0) if isinstance(checkpoint, dict) else 0
     if request.get("compact") is not None:
@@ -433,7 +433,7 @@ def main():
         breakdown = None
     last_turn = getattr(agent, "_last_turn_usage", None)
     emit("completed", text=result.get("final_response", ""), usage={
-        # Per-process turn totals (Yaovi spawns one worker per turn).
+        # Per-process turn totals (Yaoyao spawns one worker per turn).
         "input_tokens": int(getattr(agent, "session_prompt_tokens", 0) or result.get("prompt_tokens") or 0),
         "output_tokens": int(getattr(agent, "session_completion_tokens", 0) or result.get("completion_tokens") or 0),
         "total_tokens": int(getattr(agent, "session_total_tokens", 0) or result.get("total_tokens") or 0),
