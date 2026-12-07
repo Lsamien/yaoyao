@@ -83,8 +83,9 @@ describe.skipIf(!kernel)('multiple accounts on the embedded Hermes kernel', () =
   it('isolates Bots, conversations and Hermes homes between an administrator and a sub-account', async () => {
     const { admin, child, adminCSRF, childCSRF } = await setup()
 
-    // Sub-accounts may only build Bots on their assigned Profiles.
-    await call(child, 'post', '/api/app/agents', childCSRF).send({ name: '越权', profile: 'private' }).expect(403)
+    // Every approved account may build Bots on any local Profile; remote node sources stay administrator-only.
+    const denied = await call(child, 'post', '/api/app/agents', childCSRF).send({ name: '越权', profile: 'allowed', nodeId: 'remote-node' }).expect(403)
+    expect(denied.body.code).toBe('agent_source_forbidden')
     const childAgent = (await call(child, 'post', '/api/app/agents', childCSRF).send({ name: '子账号助手', profile: 'allowed' }).expect(201)).body.agent
     const adminAgent = (await call(admin, 'post', '/api/app/agents', adminCSRF).send({ name: '管理员助手', profile: 'private' }).expect(201)).body.agent
 
