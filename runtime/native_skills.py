@@ -191,7 +191,7 @@ def register(agent, writable=True):
                     if found:
                         key = found["path"].relative_to(_root).as_posix()
                         if _entries.get(key, {}).get("botId") != _bot:
-                            return json.dumps({"success": False, "error": "Shared skills are read-only during tasks. Create a separate Bot skill or edit the shared skill in Yaovi settings."})
+                            return json.dumps({"success": False, "error": "Shared skills are read-only during tasks. Create a separate Bot skill instead."})
                         if op.get("action") != "create":
                             op["name"] = key
                 result = skill_manager_tool._skill_manage_from(
