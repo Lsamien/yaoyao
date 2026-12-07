@@ -56,7 +56,7 @@ describe.skipIf(!kernel)('multiple accounts on the embedded Hermes kernel', () =
       writeFileSync(join(home, dir, 'config.yaml'), modelConfig)
     }
     const config = loadServerConfig({ HERMES_YAOYAO_HOME: home, HERMES_YAOYAO_MEDIA_ROOT: join(home, 'media') })
-    const hermes = createEmbeddedHermes(home, { env: { ...process.env, YAOVI_HERMES_TEST_OFFLINE: '1', YAOYAO_KERNEL_STANDBY: '0' }, defaultCwd: config.mediaRoot, policy: () => ({ approval: 'ask', denyHostTools: false }) })
+    const hermes = createEmbeddedHermes(home, { env: { ...process.env, YAOYAO_HERMES_TEST_OFFLINE: '1', YAOYAO_KERNEL_STANDBY: '0' }, defaultCwd: config.mediaRoot, policy: () => ({ approval: 'ask', denyHostTools: false }) })
     runtime = createApplication({ config, hermes })
     const admin = request.agent(runtime.app.callback()), child = request.agent(runtime.app.callback())
     const boot = await call(admin, 'get', '/api/app/bootstrap').expect(200)

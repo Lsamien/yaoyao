@@ -2,7 +2,7 @@ import base64
 import sys
 """Run the bundled native skill tools against an admitted, isolated working copy.
 
-Yaovi owns immutable versions and Bot authorization. All skill semantics (frontmatter,
+Yaoyao owns immutable versions and Bot authorization. All skill semantics (frontmatter,
 batch edits, supporting files, read-before-write and learning) stay in the native tools.
 Only a successful native change set is committed to the workspace.
 """
@@ -79,7 +79,7 @@ def load_missing(name, args, **kwargs):
     if name == 'skill_view' and isinstance(args.get('name'), str):
         request['name'] = args['name']
     ids = {key: kwargs[key] for key in ('tool_call_id', 'task_id', 'session_id') if kwargs.get(key) is not None}
-    result = _dispatch('yaovi_skills_load', request, **ids)
+    result = _dispatch('yaoyao_skills_load', request, **ids)
     result = json.loads(result) if isinstance(result, str) else result
     if not isinstance(result, dict) or not isinstance(result.get('entries'), list):
         return json.dumps({'success': False, 'error': result.get('error', 'Skill loading was not authorized') if isinstance(result, dict) else 'Skill loading was not authorized'})
@@ -144,7 +144,7 @@ def register(agent, writable=True):
     def invoke(name, args, **kwargs):
         with _lock:
             # Revocation remains live even though the admitted content is frozen.
-            admitted = json.loads(_dispatch("yaovi_skills_authorize", {}))
+            admitted = json.loads(_dispatch("yaoyao_skills_authorize", {}))
             if not isinstance(admitted, list):
                 return json.dumps({"success": False, "error": admitted.get("error", "Skill access revoked")})
             allowed = set(admitted)
@@ -210,7 +210,7 @@ def register(agent, writable=True):
                     changes.append({**doc, **({"id": old["id"]} if old else {}),
                                     "expectedRevision": old["revision"] if old else None})
                 if changes:
-                    committed = json.loads(_dispatch("yaovi_skills_commit", {"changes": changes}))
+                    committed = json.loads(_dispatch("yaoyao_skills_commit", {"changes": changes}))
                     if committed.get("isError") or committed.get("error"):
                         restore()
                         return json.dumps({"success": False, "error": committed.get("error", "Skill commit failed")})

@@ -1118,7 +1118,7 @@ def _review_tool_whitelist(
     advertised ``tools[]`` stays byte-identical to the parent's (prompt-cache parity)."""
     from agent.runtime_context import current
     if current() is not None:
-        # Yaovi product mode: review only learns skills. Facts are extracted by the workspace's
+        # Yaoyao product mode: review only learns skills. Facts are extracted by the workspace's
         # own synthesis job, so an unattended fork never writes long-term memory.
         allowed = {"skills_list", "skill_view", "skill_manage"} & set(review_agent.valid_tool_names)
         return allowed, allowed
@@ -1375,7 +1375,7 @@ def spawn_background_review_thread(
     memory operation set."""
     from agent.runtime_context import current
     if current() is not None:
-        review_memory = False  # Yaovi product mode: memory review is owned by the workspace.
+        review_memory = False  # Yaoyao product mode: memory review is owned by the workspace.
     if task_cfg is None:
         task_cfg = _background_review_task_config()
     # Per-agent overrides (agent._MEMORY_REVIEW_PROMPT etc.) keep working.

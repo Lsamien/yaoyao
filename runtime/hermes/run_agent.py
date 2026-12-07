@@ -765,7 +765,7 @@ class AIAgent(
         context = current()
         if context is not None:
             if context.get("review") is None and context.get("config", {}).get("memory", {}).get("automatic", True):
-                dispatch("yaovi_learning_enqueue", {"messages": messages_snapshot, "focus": focus})
+                dispatch("yaoyao_learning_enqueue", {"messages": messages_snapshot, "focus": focus})
             return
         task_cfg = None
         if not explicit and focus is None:

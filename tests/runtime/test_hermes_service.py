@@ -16,11 +16,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class Service:
     def __init__(self, home, root=None, extra_env=None):
-        env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "HERMES_HOME": str(home), "YAOVI_KERNEL": "1",
+        env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "HERMES_HOME": str(home), "YAOYAO_KERNEL": "1",
                "PYTHONUNBUFFERED": "1", "HERMES_SKIP_UPDATE_CHECK": "1",
-               "YAOVI_HERMES_TEST_OFFLINE": "1", **(extra_env or {})}
+               "YAOYAO_HERMES_TEST_OFFLINE": "1", **(extra_env or {})}
         if root:
-            env["YAOVI_HERMES_ROOT"] = str(root)
+            env["YAOYAO_HERMES_ROOT"] = str(root)
         self.proc = subprocess.Popen([sys.executable, str(ROOT / "runtime" / "hermes_service.py")], cwd=ROOT / "runtime",
                                      env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         assert json.loads(self.proc.stdout.readline())["type"] == "ready"
@@ -76,7 +76,7 @@ for model in ({"provider":"openai-codex","default":"user-choice"},{"provider":"n
 '''
         result = subprocess.run([sys.executable, "-c", code], cwd=ROOT,
                                 env={"PATH": os.environ.get("PATH", ""), "HOME": str(self.root), "HERMES_HOME": str(self.root),
-                                     "YAOVI_KERNEL": "1", "YAOVI_HERMES_TEST_OFFLINE": "1", "HERMES_SKIP_UPDATE_CHECK": "1"},
+                                     "YAOYAO_KERNEL": "1", "YAOYAO_HERMES_TEST_OFFLINE": "1", "HERMES_SKIP_UPDATE_CHECK": "1"},
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr[-4000:])
 
@@ -126,7 +126,7 @@ with patch("hermes_cli.auth._write_shared_nous_state"):
 '''
         result = subprocess.run([sys.executable, "-c", code], cwd=ROOT,
                                 env={"PATH": os.environ.get("PATH", ""), "HOME": str(self.root), "HERMES_HOME": str(self.root),
-                                     "YAOVI_KERNEL": "1", "YAOVI_HERMES_TEST_OFFLINE": "1", "HERMES_SKIP_UPDATE_CHECK": "1"},
+                                     "YAOYAO_KERNEL": "1", "YAOYAO_HERMES_TEST_OFFLINE": "1", "HERMES_SKIP_UPDATE_CHECK": "1"},
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr[-4000:])
 

@@ -33,11 +33,11 @@ export function requireKernel(paths: KernelPaths, script: string): void {
 
 /** Isolated process environment: no ambient Hermes profile, only proxy/TLS settings pass through. */
 export function kernelEnv(home: string, source: NodeJS.ProcessEnv, systemHome?: string): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { PATH: source.PATH, HOME: home, HERMES_HOME: home, LANG: 'en_US.UTF-8', PYTHONUNBUFFERED: '1', PYTHONIOENCODING: 'utf-8', YAOVI_KERNEL: '1', HERMES_SKIP_UPDATE_CHECK: '1' }
-  if (systemHome && systemHome !== home) env.YAOVI_HERMES_ROOT = systemHome
+  const env: NodeJS.ProcessEnv = { PATH: source.PATH, HOME: home, HERMES_HOME: home, LANG: 'en_US.UTF-8', PYTHONUNBUFFERED: '1', PYTHONIOENCODING: 'utf-8', YAOYAO_KERNEL: '1', HERMES_SKIP_UPDATE_CHECK: '1' }
+  if (systemHome && systemHome !== home) env.YAOYAO_HERMES_ROOT = systemHome
   for (const key of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY', 'http_proxy', 'https_proxy', 'all_proxy', 'no_proxy', 'SSL_CERT_FILE', 'SSL_CERT_DIR', 'REQUESTS_CA_BUNDLE', 'TMPDIR'])
     if (source[key]) env[key] = source[key]
-  for (const [key, value] of Object.entries(source)) if (key.startsWith('YAOVI_HERMES_TEST_')) env[key] = value
+  for (const [key, value] of Object.entries(source)) if (key.startsWith('YAOYAO_HERMES_TEST_')) env[key] = value
   return env
 }
 

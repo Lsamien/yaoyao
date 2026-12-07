@@ -6,7 +6,7 @@ import { createEmbeddedHermes, type EmbeddedHermes } from '../../src/server/herm
 import { kernelPaths } from '../../src/server/hermes/paths.js'
 
 const kernel = existsSync(kernelPaths().python)
-const env = { ...process.env, YAOVI_HERMES_TEST_OFFLINE: '1' }
+const env = { ...process.env, YAOYAO_HERMES_TEST_OFFLINE: '1' }
 
 describe.skipIf(!kernel)('embedded Hermes dashboard API', () => {
   let home = ''

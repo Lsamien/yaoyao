@@ -1,4 +1,4 @@
-"""Yaovi-owned admission for native Hermes tools; upstream remains unmodified.
+"""Yaoyao-owned admission for native Hermes tools; upstream remains unmodified.
 
 The request carries only the enforcement switch. Every actual native call asks
 the control plane for a fresh decision; no permission result is cached here.
@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from functools import wraps
 import json
 
-_call_context = ContextVar('yaovi_native_tool_call', default={})
+_call_context = ContextVar('yaoyao_native_tool_call', default={})
 _authorization = None
 
 
@@ -48,7 +48,7 @@ class NativeAuthorization:
             ids.setdefault('session_id', self.request.get('sessionId'))
             from host_runtime import authorization_inputs
             for checked_args in authorization_inputs(tool, args, ids):
-                verdict = self.dispatch('yaovi_native_authorize', {'tool': tool, 'args': checked_args}, **ids)
+                verdict = self.dispatch('yaoyao_native_authorize', {'tool': tool, 'args': checked_args}, **ids)
                 verdict = json.loads(verdict) if isinstance(verdict, str) else verdict
                 if not isinstance(verdict, dict) or verdict.get('allow') is not True:
                     message = verdict.get('error') if isinstance(verdict, dict) else None
@@ -63,7 +63,7 @@ class NativeAuthorization:
             ids.setdefault('session_id', self.request.get('sessionId'))
             from host_runtime import authorization_inputs
             for checked_args in authorization_inputs(tool, args, ids):
-                verdict = self.dispatch('yaovi_native_check', {'tool': tool, 'args': checked_args}, **ids)
+                verdict = self.dispatch('yaoyao_native_check', {'tool': tool, 'args': checked_args}, **ids)
                 verdict = json.loads(verdict) if isinstance(verdict, str) else verdict
                 if not isinstance(verdict, dict) or verdict.get('allow') is not True:
                     return False
@@ -96,7 +96,7 @@ def install(request, dispatch, *, registry=None, agent_class=None, executor=None
         entry = registry.get_entry(name, scope=scope)
         # Only actual workspace bridge handlers are already checked by TS.
         # Native skills can replace catalog entries with the same name.
-        bridged = name in admitted and entry is not None and entry.toolset == 'yaovi'
+        bridged = name in admitted and entry is not None and entry.toolset == 'yaoyao'
         refusal = None if bridged else authority.check(name, args, **kwargs)
         return refusal if refusal is not None else original_registry(name, args, scope=scope, **kwargs)
 

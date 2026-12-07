@@ -1,4 +1,4 @@
-"""Yaovi's Host tools and trusted per-turn working directory.
+"""Yaoyao's Host tools and trusted per-turn working directory.
 
 The workspace owns this policy. Hermes supplies the real native handlers; its
 upstream source and the VM/client bridges remain unchanged. This directory is a

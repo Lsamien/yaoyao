@@ -1033,7 +1033,7 @@ def _begin_tool_execution(agent, ref: _ToolCallRef, display_index: int | None) -
             logging.debug("Tool progress callback error: %s", callback_error)
         else:
             _safe_callback(agent.tool_progress_callback, "Tool progress", "tool.started", function_name, preview, display_args,
-                           **({"tool_call_id": tool_call_id} if getattr(agent, "_yaovi_embedded", False) else {}))
+                           **({"tool_call_id": tool_call_id} if getattr(agent, "_yaoyao_embedded", False) else {}))
     _safe_callback(agent.tool_start_callback, "Tool start", tool_call_id, function_name, display_args)
 
     if not agent._checkpoint_mgr.enabled:
@@ -1177,7 +1177,7 @@ def _commit_tool_result(
         _safe_callback(
             agent.tool_progress_callback, "Tool progress",
             "tool.completed", function_name, None, None, duration=tool_duration, is_error=is_error, result=function_result,
-            **({"tool_call_id": tool_call_id} if getattr(agent, "_yaovi_embedded", False) else {}),
+            **({"tool_call_id": tool_call_id} if getattr(agent, "_yaoyao_embedded", False) else {}),
         )
     if isinstance(function_result, str) and len(function_result) >= _LARGE_TOOL_RESULT_TRIM_CHARS:
         agent._trim_after_tool_batch = True

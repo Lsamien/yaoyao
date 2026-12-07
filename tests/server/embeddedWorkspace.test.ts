@@ -59,7 +59,7 @@ describe.skipIf(!kernel)('Bot turns on the embedded Hermes kernel', () => {
     mkdirSync(join(home, 'hermes'), { recursive: true })
     writeFileSync(join(home, 'hermes', 'config.yaml'), `model:\n  provider: custom\n  default: test-model\n  base_url: http://127.0.0.1:${port}/v1\n  api_key: test-key\nterminal:\n  cwd: .\n`)
     const config = loadServerConfig({ HERMES_YAOYAO_HOME: home, HERMES_YAOYAO_MEDIA_ROOT: join(home, 'media'), HERMES_YAOYAO_ALLOWED_HOSTS: '127.0.0.1,localhost' })
-    const hermes = createEmbeddedHermes(home, { env: { ...process.env, YAOVI_HERMES_TEST_OFFLINE: '1' }, defaultCwd: config.mediaRoot, policy: () => ({ approval: 'ask', denyHostTools: false }) })
+    const hermes = createEmbeddedHermes(home, { env: { ...process.env, YAOYAO_HERMES_TEST_OFFLINE: '1' }, defaultCwd: config.mediaRoot, policy: () => ({ approval: 'ask', denyHostTools: false }) })
     runtime = createApplication({ config, auth: new TestAuth(home, false), hermes })
     return runtime
   }

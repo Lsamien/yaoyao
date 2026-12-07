@@ -1,7 +1,7 @@
 """System-owned web tools over Hermes's native providers and safety pipeline.
 
 Called under hermes_service's configuration lock. Bot homes never execute these
-operations; Yaovi stores the returned full text as a session-scoped tool result.
+operations; Yaoyao stores the returned full text as a session-scoped tool result.
 """
 import json
 import asyncio
@@ -15,7 +15,7 @@ def _run(value):
 
 
 def _system():
-    if os.environ.get("YAOVI_HERMES_ROOT"):
+    if os.environ.get("YAOYAO_HERMES_ROOT"):
         raise ValueError("搜索与网页配置仅支持系统层")
 
 

@@ -187,6 +187,7 @@ yaovi-agent 在内置 Hermes 的同时还做了很多产品层改动，本方案
 3. **`/api/*` 转发**：保留了按白名单（status、profiles、sessions、model、files、attachments）转发的入口，供已配对设备读取会话和文件；现在由进程内 API 应答，不再访问 9119。通用 Dashboard 功能（Kanban、cron 页面等）已删除。
 4. **导入范围（第 4 节）**：导入整个 Hermes home（跳过 Hermes 程序、venv、日志、缓存、运行时下载和旧工具桥插件），而不是只导入已登记会话，这样历史记录视图能看到全部会话。
 5. **测试传输**：`createApplication({ fetchImpl })` 仍作为测试用的假 Dashboard 传输保留在 `UpstreamClient` 中；生产环境始终走进程内 API。
+6. **内部命名（2026-12-07）**：从 yaovi-agent 带入的内部标识统一改为 yaoyao，包括环境变量 `YAOYAO_KERNEL`、`YAOYAO_HERMES_ROOT`、`YAOYAO_VAULT_ENV_NAMES`、`YAOYAO_HERMES_TEST_*`，内核与服务端之间的控制 RPC `yaoyao_*`，以及工具集名 `yaoyao`。上文第 2、3 节描述的是上游 yaovi-agent 的原始命名，来源与许可证声明保持不变。
 
 ### 验证
 

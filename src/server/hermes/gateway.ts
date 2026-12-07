@@ -494,15 +494,15 @@ export class EmbeddedGateway {
         },
         call: async (name, args, callId, frame) => {
           const input = args && typeof args === 'object' ? args as Record<string, any> : {}
-          if (name === 'yaovi_native_authorize') return this.authorize(session, turn, input)
-          if (name === 'yaovi_native_check') return { allow: policy.approval !== 'deny' }
-          if (name === 'yaovi_skills_authorize') return skills.map(entry => entry.id)
-          if (name === 'yaovi_skills_load') return { entries: [] }
-          if (name === 'yaovi_skills_commit') {
+          if (name === 'yaoyao_native_authorize') return this.authorize(session, turn, input)
+          if (name === 'yaoyao_native_check') return { allow: policy.approval !== 'deny' }
+          if (name === 'yaoyao_skills_authorize') return skills.map(entry => entry.id)
+          if (name === 'yaoyao_skills_load') return { entries: [] }
+          if (name === 'yaoyao_skills_commit') {
             try { return { entries: commitSkills(skillHome, skillOwner, input.changes) } }
             catch (error) { return { error: error instanceof Error ? error.message : '技能保存失败' } }
           }
-          if (name === 'yaovi_clarify') {
+          if (name === 'yaoyao_clarify') {
             const answer = await this.ask(session, turn, 'clarify', { question: str(input.question), message: str(input.question), choices: Array.isArray(input.choices) ? input.choices.map(String) : [] })
             return typeof answer === 'string' ? answer : null
           }

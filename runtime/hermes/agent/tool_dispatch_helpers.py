@@ -130,23 +130,23 @@ def _is_mcp_tool_parallel_safe(tool_name: str) -> bool:
         return False
 
 
-# Yaovi (specs/084): Host workspace tools that only read. They run in the Host's own
+# Yaoyao (specs/084): Host workspace tools that only read. They run in the Host's own
 # store and answer independently; writes, sends and device actions stay sequential.
-_YAOVI_READ_TOOLS = frozenset({
+_YAOYAO_READ_TOOLS = frozenset({
     "workspace_history_search", "workspace_memory_search", "workspace_memory_file_read",
     "workspace_files_list", "harness_result_read",
 })
-_YAOVI_READ_PREFIXES = ("workspace_get_", "workspace_list_")
+_YAOYAO_READ_PREFIXES = ("workspace_get_", "workspace_list_")
 
 
-def _is_yaovi_read_tool(tool_name: str) -> bool:
-    """A read-only tool the Yaovi Host registered in this turn (toolset ``yaovi``)."""
-    if tool_name not in _YAOVI_READ_TOOLS and not tool_name.startswith(_YAOVI_READ_PREFIXES):
+def _is_yaoyao_read_tool(tool_name: str) -> bool:
+    """A read-only tool the Yaoyao Host registered in this turn (toolset ``yaoyao``)."""
+    if tool_name not in _YAOYAO_READ_TOOLS and not tool_name.startswith(_YAOYAO_READ_PREFIXES):
         return False
     try:
         from tools.registry import registry
         entry = registry.get_entry(tool_name)
-        return entry is not None and entry.toolset == "yaovi"
+        return entry is not None and entry.toolset == "yaoyao"
     except Exception:
         return False
 
@@ -225,7 +225,7 @@ def _batch_admission(tool_call, execution_cwd: Optional[Path]) -> tuple[str, lis
     if name in _PATH_SCOPED_TOOLS:
         scoped = _extract_parallel_scope_paths(name, args, execution_cwd=execution_cwd)
         return (name, scoped, name in _PATH_SCOPED_WRITERS) if scoped else None
-    if name in _PARALLEL_SAFE_TOOLS or name in _PARALLEL_SAFE_BRIDGE_LOOKUPS or _is_mcp_tool_parallel_safe(name) or _is_yaovi_read_tool(name):
+    if name in _PARALLEL_SAFE_TOOLS or name in _PARALLEL_SAFE_BRIDGE_LOOKUPS or _is_mcp_tool_parallel_safe(name) or _is_yaoyao_read_tool(name):
         return name, [], False
     return None
 

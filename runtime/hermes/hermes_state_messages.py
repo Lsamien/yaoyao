@@ -1043,7 +1043,7 @@ class SessionMessagesMixin(SessionDetachedResultsMixin, SessionTodoResultMixin):
     def clear_user_api_content_with_prefix(self, session_id: str, prefix: str) -> int:
         """Drop user-row ``api_content`` sidecars that begin with ``prefix`` across the resume lineage.
 
-        Yaovi sends its per-turn application state only with the live request; later turns must
+        Yaoyao sends its per-turn application state only with the live request; later turns must
         replay the clean ``content`` rather than that state. Sidecars without the prefix
         (cache-fidelity stamps, sanitize divergences) and rows written before the prefix existed
         are left untouched.

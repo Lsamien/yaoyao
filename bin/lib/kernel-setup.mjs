@@ -29,7 +29,7 @@ export function verifyKernel({root,env=process.env,python=kernelPython(root,env)
   const home=mkdtempSync(join(env.TMPDIR||tmpdir(),'yaoyao-kernel-check-'))
   try{
     run(python,['-c',"import sys,runpy;sys.path.insert(0,'runtime/hermes');from run_agent import AIAgent;service=runpy.run_path('runtime/hermes_service.py');service['_bootstrap']();assert service['op_providers_catalog']({})['providers'];print('Hermes 内核及模型服务已就绪')"],
-      {cwd:root,env:{...env,HOME:home,HERMES_HOME:home,YAOVI_KERNEL:'1',YAOVI_HERMES_TEST_OFFLINE:'1',HERMES_SKIP_UPDATE_CHECK:'1'}})
+      {cwd:root,env:{...env,HOME:home,HERMES_HOME:home,YAOYAO_KERNEL:'1',YAOYAO_HERMES_TEST_OFFLINE:'1',HERMES_SKIP_UPDATE_CHECK:'1'}})
   }finally{rmSync(home,{recursive:true,force:true})}
   return python
 }

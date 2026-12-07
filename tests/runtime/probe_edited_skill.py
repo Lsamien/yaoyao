@@ -16,11 +16,11 @@ changes = []
 
 
 def dispatch(name, args, **metadata):
-    if name == 'yaovi_skills_authorize':
+    if name == 'yaoyao_skills_authorize':
         return json.dumps([e['id'] for e in entries])
-    if name == 'yaovi_skills_load':
+    if name == 'yaoyao_skills_load':
         return json.dumps({'entries': entries})
-    if name == 'yaovi_skills_commit':
+    if name == 'yaoyao_skills_commit':
         changes.extend(args['changes'])
         return json.dumps({'entries': [{**e, 'revision': 'probe-next'} for e in entries]})
     raise AssertionError(name)
@@ -33,7 +33,7 @@ def install(bundles):
     runtime_context._context = None
     runtime_context.install({'botId': payload['botId'], 'dataRoot': str(Path(sys.argv[1]).parent),
                              'skills': bundles, 'tools': [], 'config': {'delegation': {'enabled': False}}}, dispatch)
-    runtime_context.load_tools(SimpleNamespace(tools=[], platform='yaovi'))
+    runtime_context.load_tools(SimpleNamespace(tools=[], platform='yaoyao'))
 
 
 def call(tool, args):

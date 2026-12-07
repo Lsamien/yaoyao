@@ -142,7 +142,7 @@ def _session_search(agent, args: dict, ctx: InlineToolContext) -> Any:
 def _memory(agent, args: dict, ctx: InlineToolContext) -> Any:
     from agent.runtime_context import current
     if current() is not None:
-        # Retired: Yaovi workspace memory is the only store and is reached via workspace_memory_* tools.
+        # Retired: Yaoyao workspace memory is the only store and is reached via workspace_memory_* tools.
         return json.dumps({"success": False, "error": "tool 'memory' is retired in Yaoyao; use workspace_memory_search / workspace_memory_write / workspace_memory_forget"}, ensure_ascii=False)
     result = _call_tool(
         "tools.memory_tool", "memory_tool", args,

@@ -1,4 +1,4 @@
-"""Per-run model visibility over Yaovi's already admitted tool catalog.
+"""Per-run model visibility over Yaoyao's already admitted tool catalog.
 
 The registry and original dispatch remain the execution authority. Discovery
 only publishes schemas at a model-request boundary; it never calls a target.
@@ -71,7 +71,7 @@ class ToolDiscovery:
         # Native skill handlers may replace the bridge names during startup;
         # they retain their existing native visibility rather than being
         # mistaken for deferred workspace tools merely because names match.
-        self.mcp_names = set(getattr(agent, '_yaovi_mcp_names', ()))
+        self.mcp_names = set(getattr(agent, '_yaoyao_mcp_names', ()))
         workspace_names, self.unclassified = set(), set()
         for name in self.catalog:
             try:
@@ -81,11 +81,11 @@ class ToolDiscovery:
                 # for answering. Unknown origins stay blocked until rechecked.
                 self.unclassified.add(name)
                 continue
-            if source == 'yaovi' and name in requested_names:
+            if source == 'yaoyao' and name in requested_names:
                 workspace_names.add(name)
             elif str(source).startswith('mcp-'):
                 self.mcp_names.add(name)
-        self.conflicts.update(requested_names & set(getattr(agent, '_yaovi_mcp_names', ())))
+        self.conflicts.update(requested_names & set(getattr(agent, '_yaoyao_mcp_names', ())))
         self.native_names = set(self.catalog) - workspace_names - self.mcp_names - self.unclassified
         self.config = deepcopy(request.get('toolDiscovery'))
         self.scope = [request.get(k) for k in ('workspaceId', 'ownerId', 'botId', 'sessionId', 'runId')]
@@ -393,7 +393,7 @@ class ToolDiscovery:
 
 
 def metadata(agent):
-    state = getattr(agent, '_yaovi_tool_discovery', None)
+    state = getattr(agent, '_yaoyao_tool_discovery', None)
     return state.metadata() if state else {'version': 1, 'mode': 'eager', 'catalogRevision': _digest(getattr(agent, 'tools', [])),
                                           'visibleToolCount': len(getattr(agent, 'tools', [])), 'fallbackReason': 'disabled'}
 
@@ -402,7 +402,7 @@ def configure(agent, request, *, registry=None, install_hooks=True):
     if registry is None:
         from tools.registry import registry
     state = ToolDiscovery(agent, request, registry)
-    agent._yaovi_tool_discovery = state
+    agent._yaoyao_tool_discovery = state
     repair = getattr(agent, '_repair_tool_call', None)
     if (state.mode == 'on_demand' or state.degraded) and callable(repair):
         # A guessed exact deferred name must not fuzzy-match a different core
@@ -427,7 +427,7 @@ def _install_hooks():
 
         @wraps(original_assemble)
         def assemble(agent, **kwargs):
-            state = getattr(agent, '_yaovi_tool_discovery', None)
+            state = getattr(agent, '_yaoyao_tool_discovery', None)
             if state and state.active:
                 # Publish BEFORE prompt-cache decoration takes a request-local
                 # copy, and before token-pressure measurement sees the tools.
@@ -436,7 +436,7 @@ def _install_hooks():
 
         @wraps(original_build)
         def build(agent, messages, tools_for_api=None):
-            state = getattr(agent, '_yaovi_tool_discovery', None)
+            state = getattr(agent, '_yaoyao_tool_discovery', None)
             if state and state.active:
                 state.prepare()
                 if tools_for_api is not None:
@@ -453,7 +453,7 @@ def _install_hooks():
 
         @wraps(original_restore)
         def restore(agent, row):
-            state = getattr(agent, '_yaovi_tool_discovery', None)
+            state = getattr(agent, '_yaoyao_tool_discovery', None)
             if state and state.active:
                 return [_name(d) for d in agent.tools]
             return original_restore(agent, row)
@@ -466,7 +466,7 @@ def _install_hooks():
 
         @wraps(original_execute)
         def execute(agent, managed, ref, **kwargs):
-            state = getattr(agent, '_yaovi_tool_discovery', None)
+            state = getattr(agent, '_yaoyao_tool_discovery', None)
             if state is None or not state.active:
                 return original_execute(agent, managed, ref, **kwargs)
             invoke = kwargs['execute']

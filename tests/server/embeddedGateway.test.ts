@@ -8,7 +8,7 @@ import { kernelPaths } from '../../src/server/hermes/paths.js'
 import type { GatewayFrame } from '../../src/server/workspaceGateway.js'
 
 const kernel = existsSync(kernelPaths().python)
-const env = { ...process.env, YAOVI_HERMES_TEST_OFFLINE: '1' }
+const env = { ...process.env, YAOYAO_HERMES_TEST_OFFLINE: '1' }
 
 type Step = { content?: string; call?: { name: string; arguments: Record<string, unknown> } }
 

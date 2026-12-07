@@ -286,7 +286,7 @@ def _tool_guidance_block(agent: Any) -> Optional[str]:
             skill_manage_available="skill_manage" in names,
         )
     elif "workspace_memory_write" in names:
-        # Yaovi product mode: the workspace store is the only long-term memory.
+        # Yaoyao product mode: the workspace store is the only long-term memory.
         memory_guidance = (
             "Long-term memory lives in the Yaoyao workspace. Before saving, call workspace_memory_search to "
             "find an existing fact; save durable, sourced facts with workspace_memory_write (update an existing "

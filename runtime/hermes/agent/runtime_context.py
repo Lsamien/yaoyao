@@ -1,4 +1,4 @@
-"""Application-owned configuration for embedded Yaovi workers.
+"""Application-owned configuration for embedded Yaoyao workers.
 
 One worker process serves one conversation. The snapshot is installed before
 the kernel is imported and shared with its child threads, never read from an
@@ -34,7 +34,7 @@ def product_help_guidance() -> str | None:
 
 
 def environment_hints_enabled() -> bool:
-    # A Yaovi VM/client-only turn must not probe an ambient Hermes Docker/SSH
+    # A Yaoyao VM/client-only turn must not probe an ambient Hermes Docker/SSH
     # backend while building its prompt. Host tools install their own cwd scope.
     return _context is None or bool(_context.get('hostWorkspace'))
 
@@ -137,7 +137,7 @@ def load_tools(agent) -> bool:
             return _dispatch(_name, args, task_id=task_id, **kwargs)
         # Media still executes through Hermes's native dispatchers behind the workspace bridge;
         # this explicit registration keeps receipts and generated attachments in the owning turn.
-        registry.register(name=entry["name"], toolset="yaovi", schema={"name": entry["name"], "description": entry["description"], "parameters": entry["parameters"]}, handler=handler,
+        registry.register(name=entry["name"], toolset="yaoyao", schema={"name": entry["name"], "description": entry["description"], "parameters": entry["parameters"]}, handler=handler,
                           override=entry["name"] in ("image_generate", "video_generate", "web_search", "web_extract", "tool_search", "tool_describe", "tool_call", "manage_connections"))
     agent.tools = [{"type": "function", "function": entry} for entry in catalog]
     if not child and not _context.get("review"):
@@ -156,7 +156,7 @@ def load_tools(agent) -> bool:
     mcp_toolsets = [] if _context.get("review") else load_mcp_tools(agent)
     agent._skip_mcp_refresh = True
     agent.valid_tool_names = {t["function"]["name"] for t in agent.tools}
-    agent.enabled_toolsets = ["yaovi", "skills", "delegation", *(["memory"] if _context.get("nativeMemory") else []), *mcp_toolsets]
+    agent.enabled_toolsets = ["yaoyao", "skills", "delegation", *(["memory"] if _context.get("nativeMemory") else []), *mcp_toolsets]
     agent.disabled_toolsets = []
     agent._tool_snapshot_generation = registry._generation
     agent._kanban_worker_guidance = ""
@@ -167,7 +167,7 @@ def load_tools(agent) -> bool:
 
 
 def load_mcp_tools(agent) -> list[str]:
-    """Connect the admitted Hermes ``mcp_servers`` (compiled per Bot by Yaovi) and expose their
+    """Connect the admitted Hermes ``mcp_servers`` (compiled per Bot by Yaoyao) and expose their
     ``mcp_<server>_<tool>`` tools. A failing server is skipped; the turn still runs."""
     servers = (_context or {}).get("config", {}).get("mcp_servers") or {}
     names = [n for n, cfg in servers.items() if isinstance(cfg, dict) and cfg.get("enabled", True) is not False]
@@ -181,7 +181,7 @@ def load_mcp_tools(agent) -> list[str]:
         import logging
         logging.getLogger(__name__).warning("MCP discovery failed", exc_info=True)
         return []
-    agent._yaovi_mcp_names = set(tool_names)
+    agent._yaoyao_mcp_names = set(tool_names)
     have = {t["function"]["name"] for t in agent.tools}
     for name in tool_names:
         _require_approval(registry.get_entry(name), name)
@@ -193,15 +193,15 @@ _MCP_READ_ONLY_UTILITIES = ("_list_resources", "_read_resource", "_list_prompts"
 
 
 def _require_approval(entry, name: str) -> None:
-    """Every MCP tool call (except the built-in resource/prompt readers) waits for Yaovi's per-call approval,
-    exactly as the former Yaovi MCP client did; a denial returns an error to the model without calling the server."""
-    if entry is None or getattr(entry.handler, "_yaovi_guarded", False) or name.endswith(_MCP_READ_ONLY_UTILITIES):
+    """Every MCP tool call (except the built-in resource/prompt readers) waits for Yaoyao's per-call approval,
+    exactly as the former Yaoyao MCP client did; a denial returns an error to the model without calling the server."""
+    if entry is None or getattr(entry.handler, "_yaoyao_guarded", False) or name.endswith(_MCP_READ_ONLY_UTILITIES):
         return
     import json
     original = entry.handler
 
     def guarded(args, **kwargs):
-        verdict = _dispatch("yaovi_mcp_approve", {"tool": name, "args": args}, task_id=kwargs.get("task_id"))
+        verdict = _dispatch("yaoyao_mcp_approve", {"tool": name, "args": args}, task_id=kwargs.get("task_id"))
         try:
             allowed = bool(json.loads(verdict).get("allow")) if isinstance(verdict, str) else bool((verdict or {}).get("allow"))
         except Exception:
@@ -210,5 +210,5 @@ def _require_approval(entry, name: str) -> None:
             return json.dumps({"error": f"用户未批准调用 MCP 工具 {name}，未执行。"}, ensure_ascii=False)
         return original(args, **kwargs)
 
-    guarded._yaovi_guarded = True
+    guarded._yaoyao_guarded = True
     entry.handler = guarded

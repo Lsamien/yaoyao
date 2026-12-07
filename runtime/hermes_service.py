@@ -1,4 +1,4 @@
-"""Yaovi front-end bridge over Hermes's own provider/auth/model management.
+"""Yaoyao front-end bridge over Hermes's own provider/auth/model management.
 
 One long-lived process per Hermes home (system root or one Bot's runtime home).
 Requests and replies are NDJSON on stdin/stdout:
@@ -42,7 +42,7 @@ class ServiceError(Exception):
 
 
 def _install_fastapi_shim():
-    """The dashboard routers import FastAPI only for decorators/exceptions; Yaovi has no ASGI app."""
+    """The dashboard routers import FastAPI only for decorators/exceptions; Yaoyao has no ASGI app."""
     if "fastapi" in sys.modules:
         return
     fa = types.ModuleType("fastapi")
@@ -162,7 +162,7 @@ def _bootstrap():
 
     def late(name, module="hermes_cli.web_server"):
         if name == "_require_token":
-            return lambda request=None: None  # Yaovi authorizes before forwarding.
+            return lambda request=None: None  # Yaoyao authorizes before forwarding.
         if name in ("_profile_scope", "_config_profile_scope"):
             return lambda profile=None: contextlib.nullcontext()
         if name == "_dashboard_code_skew_guard":
@@ -170,7 +170,7 @@ def _bootstrap():
         return original_late(name, module)
 
     deps.late = late
-    if os.environ.get("YAOVI_HERMES_TEST_OFFLINE"):
+    if os.environ.get("YAOYAO_HERMES_TEST_OFFLINE"):
         # Test isolation: only loopback is reachable (local fake servers); every remote fetch
         # (models.dev, model catalog, OAuth) fails fast and Hermes falls back to bundled data.
         import socket
@@ -349,7 +349,7 @@ def _config_env():
 
 
 def _managed_env(key):
-    return key.startswith("YAOVI_") or key in {"HOME", "PATH", "HERMES_HOME", "HERMES_PYTHON_SRC_ROOT", "PYTHONPATH", "PYTHONHOME"}
+    return key.startswith("YAOYAO_") or key in {"HOME", "PATH", "HERMES_HOME", "HERMES_PYTHON_SRC_ROOT", "PYTHONPATH", "PYTHONHOME"}
 
 
 def _env_writable(args):
@@ -418,7 +418,7 @@ def op_model_options(args):
     result = _run(_models().get_model_options(refresh=bool(args.get("refresh")),
                                             include_unconfigured=bool(args.get("includeUnconfigured")),
                                             explicit_only=bool(args.get("explicitOnly"))))
-    # The Hermes picker deliberately exposes a broad dial. Yaovi Auto needs the
+    # The Hermes picker deliberately exposes a broad dial. Yaoyao Auto needs the
     # native transport's actual vocabulary so its recorded effort matches the wire.
     from agent.reasoning_effort import codex_supported_efforts, grok_supported_efforts
     from providers import get_provider_profile
@@ -497,7 +497,7 @@ def op_media_env(args):
 
 
 def op_media_generate(args):
-    """Use the native media dispatcher; Yaovi only publishes its resulting file as an attachment."""
+    """Use the native media dispatcher; Yaoyao only publishes its resulting file as an attachment."""
     import base64
     import mimetypes
     from hermes_constants import get_hermes_home
@@ -649,7 +649,7 @@ def op_pool_priority(args):
 
 
 def op_auth_import_codex(args):
-    """One-time import of a Yaovi-held Codex OAuth grant into Hermes's auth.json (no network)."""
+    """One-time import of a Yaoyao-held Codex OAuth grant into Hermes's auth.json (no network)."""
     from hermes_cli.auth_codex import _save_codex_tokens
     tokens = {"access_token": args["accessToken"], "refresh_token": args["refreshToken"]}
     if args.get("accountId"):
@@ -730,7 +730,7 @@ def op_aux_complete(args):
 def op_provider_runtime(args):
     """Resolved credentials for one Hermes provider (default: the main model's provider).
 
-    Used only by Yaovi's media tools (image/STT/TTS), which call the OpenAI-shaped media
+    Used only by Yaoyao's media tools (image/STT/TTS), which call the OpenAI-shaped media
     endpoints directly; chat and auxiliary traffic never leaves Hermes."""
     from hermes_cli.config import load_config
     from hermes_cli.runtime_provider import resolve_runtime_provider
